@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator identity record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of admin record creation."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "AcademySettings": {
+      "title": "AcademySettings",
+      "description": "Editable bilingual academy profile, mission statement, and contact information.",
+      "type": "object",
+      "properties": {
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nameUr": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "taglineEn": { "type": "string", "minLength": 4, "maxLength": 240 },
+        "taglineUr": { "type": "string", "minLength": 4, "maxLength": 280 },
+        "introEn": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "introUr": { "type": "string", "minLength": 10, "maxLength": 2400 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "addressEn": { "type": "string", "maxLength": 240 },
+        "addressUr": { "type": "string", "maxLength": 280 },
+        "establishedYear": { "type": "string", "maxLength": 10 },
+        "heroImageUrl": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "nameEn",
+        "nameUr",
+        "taglineEn",
+        "taglineUr",
+        "introEn",
+        "introUr",
+        "phone",
+        "email",
+        "addressEn",
+        "addressUr",
+        "establishedYear",
+        "heroImageUrl",
+        "updatedAt"
+      ]
+    },
+    "AcademyClass": {
+      "title": "AcademyClass",
+      "description": "Academic program or class track offered by Precision Science Academy.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleUr": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "level": {
+          "type": "string",
+          "enum": ["Matric", "F.Sc", "ICS", "Entry Test"]
+        },
+        "subjectsEn": { "type": "string", "maxLength": 240 },
+        "subjectsUr": { "type": "string", "maxLength": 280 },
+        "scheduleEn": { "type": "string", "maxLength": 120 },
+        "scheduleUr": { "type": "string", "maxLength": 140 },
+        "descriptionEn": { "type": "string", "maxLength": 800 },
+        "descriptionUr": { "type": "string", "maxLength": 1000 },
+        "seatsLabelEn": { "type": "string", "maxLength": 80 },
+        "seatsLabelUr": { "type": "string", "maxLength": 100 },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleEn",
+        "titleUr",
+        "level",
+        "subjectsEn",
+        "subjectsUr",
+        "scheduleEn",
+        "scheduleUr",
+        "descriptionEn",
+        "descriptionUr",
+        "seatsLabelEn",
+        "seatsLabelUr",
+        "order",
+        "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Public bilingual academy notice or news item.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "titleUr": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "bodyEn": { "type": "string", "minLength": 4, "maxLength": 1500 },
+        "bodyUr": { "type": "string", "minLength": 4, "maxLength": 1800 },
+        "category": {
+          "type": "string",
+          "enum": ["Admission", "Examination", "Schedule", "Achievement"]
+        },
+        "pinned": { "type": "boolean" },
+        "publishedDate": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleEn",
+        "titleUr",
+        "bodyEn",
+        "bodyUr",
+        "category",
+        "pinned",
+        "publishedDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Campus and laboratory photo displayed in the public gallery.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleUr": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "captionEn": { "type": "string", "maxLength": 300 },
+        "captionUr": { "type": "string", "maxLength": 360 },
+        "category": {
+          "type": "string",
+          "enum": ["Labs", "Campus", "Lectures", "Events"]
+        },
+        "imageUrl": { "type": "string", "minLength": 4, "maxLength": 800 },
+        "order": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleEn",
+        "titleUr",
+        "captionEn",
+        "captionUr",
+        "category",
+        "imageUrl",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Admin-managed student enrollment profile (PII restricted strictly to admins).",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "rollNumber": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "className", "rollNumber", "active", "createdAt", "updatedAt"]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Digital notes or PDF handouts shared with enrolled students.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "titleUr": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "summaryEn": { "type": "string", "maxLength": 1000 },
+        "summaryUr": { "type": "string", "maxLength": 1200 },
+        "content": { "type": "string", "maxLength": 20000 },
+        "fileUrl": { "type": "string", "maxLength": 800 },
+        "fileName": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleEn",
+        "subject",
+        "className",
+        "summaryEn",
+        "content",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoLecture": {
+      "title": "VideoLecture",
+      "description": "Recorded science lecture video published to the LMS.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "titleUr": { "type": "string", "maxLength": 200 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "instructor": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "duration": { "type": "string", "maxLength": 32 },
+        "videoUrl": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "descriptionEn": { "type": "string", "maxLength": 1200 },
+        "descriptionUr": { "type": "string", "maxLength": 1400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleEn",
+        "subject",
+        "className",
+        "instructor",
+        "duration",
+        "videoUrl",
+        "descriptionEn",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "McqTest": {
+      "title": "McqTest",
+      "description": "AI-generated or manual MCQ test published to a class.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "language": {
+          "type": "string",
+          "enum": ["en", "ur", "bilingual"]
+        },
+        "durationMinutes": { "type": "number" },
+        "sourcePdfName": { "type": "string", "maxLength": 200 },
+        "isAiGenerated": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "questionCount": { "type": "number" },
+        "questions": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "subject",
+        "className",
+        "language",
+        "durationMinutes",
+        "isAiGenerated",
+        "published",
+        "questionCount",
+        "questions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestSubmission": {
+      "title": "TestSubmission",
+      "description": "Immutable single-attempt MCQ test result record for a student.",
+      "type": "object",
+      "properties": {
+        "testId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "testTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "studentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "studentEmail": { "type": "string", "format": "email", "maxLength": 200 },
+        "className": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "score": { "type": "number" },
+        "totalQuestions": { "type": "number" },
+        "percentage": { "type": "number" },
+        "passed": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["completed"] },
+        "answers": { "type": "array" },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "testId",
+        "testTitle",
+        "studentId",
+        "studentName",
+        "studentEmail",
+        "className",
+        "score",
+        "totalQuestions",
+        "percentage",
+        "passed",
+        "status",
+        "answers",
+        "submittedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin accounts."
+    },
+    "/academySettings/{settingId}": {
+      "schema": { "$ref": "#/entities/AcademySettings" },
+      "description": "Editable academy overview, bilingual copy, and contact info."
+    },
+    "/classes/{classId}": {
+      "schema": { "$ref": "#/entities/AcademyClass" },
+      "description": "Public academic classes and programs."
+    },
+    "/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Public bilingual notices and academy announcements."
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Public photo gallery managed by the academy administrator."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Student roster (PII strictly restricted to administrators)."
+    },
+    "/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "LMS study notes and PDF handouts."
+    },
+    "/lectures/{lectureId}": {
+      "schema": { "$ref": "#/entities/VideoLecture" },
+      "description": "LMS video lectures."
+    },
+    "/tests/{testId}": {
+      "schema": { "$ref": "#/entities/McqTest" },
+      "description": "AI-generated and manual MCQ assessments."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/TestSubmission" },
+      "description": "Immutable single-attempt student test results."
+    }
+  }
+}

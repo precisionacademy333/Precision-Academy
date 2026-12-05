@@ -1,0 +1,6 @@
+{
+  "name": "Precision Science Academy",
+  "description": "Bilingual (English & Urdu) website, Learning Management System, and AI PDF-to-MCQ testing platform for Precision Science Academy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

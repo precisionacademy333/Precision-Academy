@@ -1,0 +1,469 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1: Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'precisionacademy333@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptStr(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    // Validation Blueprints (verbatim aligned with firebase-blueprint.json)
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'email', 'createdAt'])
+        && isValidId(data.uid)
+        && isStr(data.email, 3, 200)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAcademySettings(data) {
+      return data.keys().hasAll([
+          'nameEn', 'nameUr', 'taglineEn', 'taglineUr', 'introEn', 'introUr',
+          'phone', 'email', 'addressEn', 'addressUr', 'establishedYear',
+          'heroImageUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'nameEn', 'nameUr', 'taglineEn', 'taglineUr', 'introEn', 'introUr',
+          'phone', 'email', 'addressEn', 'addressUr', 'establishedYear',
+          'heroImageUrl', 'updatedAt'
+        ])
+        && isStr(data.nameEn, 2, 120)
+        && isStr(data.nameUr, 2, 140)
+        && isStr(data.taglineEn, 4, 240)
+        && isStr(data.taglineUr, 4, 280)
+        && isStr(data.introEn, 10, 2000)
+        && isStr(data.introUr, 10, 2400)
+        && isStr(data.phone, 0, 40)
+        && isStr(data.email, 0, 160)
+        && isStr(data.addressEn, 0, 240)
+        && isStr(data.addressUr, 0, 280)
+        && isStr(data.establishedYear, 0, 10)
+        && isStr(data.heroImageUrl, 0, 600)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAcademyClass(data) {
+      return data.keys().hasAll([
+          'titleEn', 'titleUr', 'level', 'subjectsEn', 'subjectsUr',
+          'scheduleEn', 'scheduleUr', 'descriptionEn', 'descriptionUr',
+          'seatsLabelEn', 'seatsLabelUr', 'order', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleUr', 'level', 'subjectsEn', 'subjectsUr',
+          'scheduleEn', 'scheduleUr', 'descriptionEn', 'descriptionUr',
+          'seatsLabelEn', 'seatsLabelUr', 'order', 'updatedAt'
+        ])
+        && isStr(data.titleEn, 2, 120)
+        && isStr(data.titleUr, 2, 140)
+        && data.level in ['Matric', 'F.Sc', 'ICS', 'Entry Test']
+        && isStr(data.subjectsEn, 0, 240)
+        && isStr(data.subjectsUr, 0, 280)
+        && isStr(data.scheduleEn, 0, 120)
+        && isStr(data.scheduleUr, 0, 140)
+        && isStr(data.descriptionEn, 0, 800)
+        && isStr(data.descriptionUr, 0, 1000)
+        && isStr(data.seatsLabelEn, 0, 80)
+        && isStr(data.seatsLabelUr, 0, 100)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(data) {
+      return data.keys().hasAll([
+          'titleEn', 'titleUr', 'bodyEn', 'bodyUr', 'category',
+          'pinned', 'publishedDate', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleUr', 'bodyEn', 'bodyUr', 'category',
+          'pinned', 'publishedDate', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.titleEn, 2, 160)
+        && isStr(data.titleUr, 2, 200)
+        && isStr(data.bodyEn, 4, 1500)
+        && isStr(data.bodyUr, 4, 1800)
+        && data.category in ['Admission', 'Examination', 'Schedule', 'Achievement']
+        && data.pinned is bool
+        && isStr(data.publishedDate, 1, 32)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'titleEn', 'titleUr', 'captionEn', 'captionUr', 'category',
+          'imageUrl', 'order', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleUr', 'captionEn', 'captionUr', 'category',
+          'imageUrl', 'order', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.titleEn, 2, 120)
+        && isStr(data.titleUr, 2, 140)
+        && isStr(data.captionEn, 0, 300)
+        && isStr(data.captionUr, 0, 360)
+        && data.category in ['Labs', 'Campus', 'Lectures', 'Events']
+        && isStr(data.imageUrl, 4, 800)
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudentRecord(data) {
+      return data.keys().hasAll([
+          'name', 'email', 'className', 'rollNumber', 'active', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'email', 'className', 'rollNumber', 'active', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.name, 2, 120)
+        && isStr(data.email, 3, 200)
+        && isStr(data.className, 2, 80)
+        && isStr(data.rollNumber, 2, 40)
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyNote(data) {
+      return data.keys().hasAll([
+          'titleEn', 'subject', 'className', 'summaryEn', 'content', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleUr', 'subject', 'className', 'summaryEn', 'summaryUr',
+          'content', 'fileUrl', 'fileName', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.titleEn, 2, 160)
+        && isOptStr(data, 'titleUr', 200)
+        && isStr(data.subject, 2, 80)
+        && isStr(data.className, 2, 80)
+        && isStr(data.summaryEn, 0, 1000)
+        && isOptStr(data, 'summaryUr', 1200)
+        && isStr(data.content, 0, 20000)
+        && isOptStr(data, 'fileUrl', 800)
+        && isOptStr(data, 'fileName', 160)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVideoLecture(data) {
+      return data.keys().hasAll([
+          'titleEn', 'subject', 'className', 'instructor', 'duration',
+          'videoUrl', 'descriptionEn', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'titleEn', 'titleUr', 'subject', 'className', 'instructor', 'duration',
+          'videoUrl', 'descriptionEn', 'descriptionUr', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.titleEn, 2, 160)
+        && isOptStr(data, 'titleUr', 200)
+        && isStr(data.subject, 2, 80)
+        && isStr(data.className, 2, 80)
+        && isStr(data.instructor, 2, 100)
+        && isStr(data.duration, 1, 32)
+        && isStr(data.videoUrl, 5, 800)
+        && isStr(data.descriptionEn, 0, 1200)
+        && isOptStr(data, 'descriptionUr', 1400)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMcqTest(data) {
+      return data.keys().hasAll([
+          'title', 'subject', 'className', 'language', 'durationMinutes',
+          'isAiGenerated', 'published', 'questionCount', 'questions', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'subject', 'className', 'language', 'durationMinutes',
+          'sourcePdfName', 'isAiGenerated', 'published', 'questionCount',
+          'questions', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.title, 2, 160)
+        && isStr(data.subject, 2, 80)
+        && isStr(data.className, 2, 80)
+        && data.language in ['en', 'ur', 'bilingual']
+        && data.durationMinutes is number && data.durationMinutes >= 1 && data.durationMinutes <= 240
+        && isOptStr(data, 'sourcePdfName', 200)
+        && data.isAiGenerated is bool
+        && data.published is bool
+        && data.questionCount is number && data.questionCount >= 1 && data.questionCount <= 60
+        && data.questions is list && data.questions.size() >= 1 && data.questions.size() <= 60
+        && data.questions[0] is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestSubmission(data) {
+      return data.keys().hasAll([
+          'testId', 'testTitle', 'studentId', 'studentName', 'studentEmail',
+          'className', 'score', 'totalQuestions', 'percentage', 'passed',
+          'status', 'answers', 'submittedAt'
+        ])
+        && data.keys().hasOnly([
+          'testId', 'testTitle', 'studentId', 'studentName', 'studentEmail',
+          'className', 'score', 'totalQuestions', 'percentage', 'passed',
+          'status', 'answers', 'submittedAt'
+        ])
+        && isValidId(data.testId)
+        && isStr(data.testTitle, 2, 160)
+        && isValidId(data.studentId)
+        && isStr(data.studentName, 2, 120)
+        && isStr(data.studentEmail, 3, 200)
+        && isStr(data.className, 2, 80)
+        && data.score is number && data.score >= 0 && data.score <= 60
+        && data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 60
+        && data.percentage is number && data.percentage >= 0 && data.percentage <= 100
+        && data.passed is bool
+        && data.status == 'completed'
+        && data.answers is list && data.answers.size() >= 1 && data.answers.size() <= 60
+        && data.answers[0] is number
+        && data.submittedAt is timestamp;
+    }
+
+    // 1. Admins (PII strictly restricted to verified admins)
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(adminId)
+        && isValidAdminUser(incoming())
+        && incoming().uid == adminId
+        && incoming().createdAt == request.time
+        && isBootstrapAdmin();
+      allow update: if false;
+      allow delete: if isValidId(adminId) && isBootstrapAdmin();
+    }
+
+    // 2. Public Academy Settings (Public single-doc get, Admin write)
+    match /academySettings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(settingId)
+        && isValidAcademySettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(settingId)
+        && isValidAcademySettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'nameEn', 'nameUr', 'taglineEn', 'taglineUr', 'introEn', 'introUr',
+          'phone', 'email', 'addressEn', 'addressUr', 'establishedYear',
+          'heroImageUrl', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+
+    // 3. Public Academy Classes
+    match /classes/{classId} {
+      allow get: if isValidId(classId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isVerifiedUser()
+        && isValidId(classId)
+        && isValidAcademyClass(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(classId)
+        && isValidAcademyClass(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleUr', 'level', 'subjectsEn', 'subjectsUr',
+          'scheduleEn', 'scheduleUr', 'descriptionEn', 'descriptionUr',
+          'seatsLabelEn', 'seatsLabelUr', 'order', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(classId) && isAdmin();
+    }
+
+    // 4. Public Announcements
+    match /announcements/{announcementId} {
+      allow get: if isValidId(announcementId);
+      allow list: if resource.data.publishedDate is string;
+      allow create: if isVerifiedUser()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(announcementId)
+        && isValidAnnouncement(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleUr', 'bodyEn', 'bodyUr', 'category',
+          'pinned', 'publishedDate', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(announcementId) && isAdmin();
+    }
+
+    // 5. Public Photo Gallery
+    match /gallery/{photoId} {
+      allow get: if isValidId(photoId);
+      allow list: if resource.data.order >= 0;
+      allow create: if isVerifiedUser()
+        && isValidId(photoId)
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(photoId)
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleUr', 'captionEn', 'captionUr', 'category',
+          'imageUrl', 'order', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(photoId) && isAdmin();
+    }
+
+    // 6. Students Roster (Strict PII Isolation: Admin-only in Firestore)
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(studentId)
+        && isValidStudentRecord(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(studentId)
+        && isValidStudentRecord(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'email', 'className', 'rollNumber', 'active', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(studentId) && isAdmin();
+    }
+
+    // 7. Study Notes (Admin-managed in Firestore; served to authenticated students via LMS API)
+    match /notes/{noteId} {
+      allow get: if isValidId(noteId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidStudyNote(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(noteId)
+        && isValidStudyNote(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleUr', 'subject', 'className', 'summaryEn', 'summaryUr',
+          'content', 'fileUrl', 'fileName', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(noteId) && isAdmin();
+    }
+
+    // 8. Video Lectures (Admin-managed in Firestore; served to authenticated students via LMS API)
+    match /lectures/{lectureId} {
+      allow get: if isValidId(lectureId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(lectureId)
+        && isValidVideoLecture(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(lectureId)
+        && isValidVideoLecture(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'titleEn', 'titleUr', 'subject', 'className', 'instructor', 'duration',
+          'videoUrl', 'descriptionEn', 'descriptionUr', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(lectureId) && isAdmin();
+    }
+
+    // 9. MCQ Tests (Answer keys strictly Admin-only in Firestore; sanitized tests served to students via LMS API)
+    match /tests/{testId} {
+      allow get: if isValidId(testId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(testId)
+        && isValidMcqTest(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isVerifiedUser()
+        && isValidId(testId)
+        && isValidMcqTest(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'subject', 'className', 'language', 'durationMinutes',
+          'sourcePdfName', 'isAiGenerated', 'published', 'questionCount',
+          'questions', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if isValidId(testId) && isAdmin();
+    }
+
+    // 10. Test Submissions (PII Isolated, Single-Attempt Terminal State, Global Consistency)
+    match /submissions/{submissionId} {
+      allow get: if isValidId(submissionId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(submissionId)
+        && isValidTestSubmission(incoming())
+        && incoming().submittedAt == request.time
+        && isAdmin()
+        && exists(/databases/$(database)/documents/tests/$(incoming().testId))
+        && exists(/databases/$(database)/documents/students/$(incoming().studentId));
+      allow update: if false;
+      allow delete: if isValidId(submissionId) && isAdmin();
+    }
+  }
+}
